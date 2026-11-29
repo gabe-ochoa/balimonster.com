@@ -440,3 +440,24 @@ test('local trip prices, separate tuition, twelve-guest rates and contact detail
     assert.doesNotMatch(html,/balimonstercharter@gmail.com/);
   }
 });
+
+test('every rate table names its currency in the caption and states its pricing basis', async () => {
+  const spear = (await readOutput('spearfishing.html')).replace(/<!--.*?-->/g,'');
+  const snorkel = (await readOutput('snorkeling.html')).replace(/<!--.*?-->/g,'');
+  const captions = html => [...html.matchAll(/<caption>(.*?)<\/caption>/g)].map(m => m[1]);
+  for (const caption of ['Nusa Penida day trip (IDR)','Serangan (IDR)','Padangbai (IDR)']) assert.ok(captions(spear).includes(caption), caption);
+  assert.ok(captions(snorkel).includes('Shared trip (IDR)'));
+  for (const caption of [...captions(spear), ...captions(snorkel)]) assert.match(caption, /\(IDR\)$/, caption);
+  for (const html of [spear, snorkel]) {
+    assert.doesNotMatch(html, /\(IDR\)<\/th>/, 'currency sits in the caption, not the column headings');
+    assert.doesNotMatch(html, /USD|US\$/);
+  }
+  assert.match(spear, /Priced per boat: your group pays the total boat cost/);
+  assert.match(spear, /Serangan is priced per boat. Padangbai is priced per guest./);
+  assert.match(snorkel, /Priced per guest\./);
+});
+
+test('fish art transport is not advertised until logistics, terms and permits are confirmed', async () => {
+  const spear = await readOutput('spearfishing.html');
+  assert.doesNotMatch(spear, /Fish Artis|fish_artis|skull mount/i);
+});
