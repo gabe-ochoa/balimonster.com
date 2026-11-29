@@ -440,3 +440,8 @@ test('local trip prices, separate tuition, twelve-guest rates and contact detail
     assert.doesNotMatch(html,/balimonstercharter@gmail.com/);
   }
 });
+
+test('catch care offers fish prints and skull mounts through @fish.artis', async () => {
+  const spear = await readOutput('spearfishing.html');
+  assert.match(spear, /fish print or skull mount, we can work with our friends at <a href="https:\/\/www.instagram.com\/fish_artis\/">@fish.artis<\/a> to safely transport and create it/);
+});
